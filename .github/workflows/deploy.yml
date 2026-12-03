@@ -94,9 +94,10 @@ jobs:
       version_change: ${{ steps.deployment.outputs.version_change }}
     steps:
       - name: Download package files
+        id: download
         uses: actions/download-artifact@v8
       - name: Upload site to rOpenSci docs server
-        if: ${{ needs.build.result != 'cancelled' && needs.prepare.outputs.universe == 'ropensci' }}
+        if: ${{ needs.prepare.outputs.universe == 'ropensci' }}
         continue-on-error: true
         uses: r-universe-org/deploy-docs@master
         env:
@@ -105,7 +106,7 @@ jobs:
       - id: deployment
         name: Upload packages to server
         timeout-minutes: 20
-        if: ${{ needs.build.result != 'cancelled' && needs.build.outputs.package == needs.prepare.outputs.package }}
+        if: ${{ always() && steps.download.outcome == 'success' && needs.build.outputs.package == needs.prepare.outputs.package }}
         uses: r-universe-org/actions/deploy-packages@v12
         env:
           UPSTREAM: ${{ needs.prepare.outputs.repository }}
