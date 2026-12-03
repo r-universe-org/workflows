@@ -134,6 +134,7 @@ jobs:
       matrix: ${{fromJson(needs.source.outputs.matrix).linux}}
     container:
       image: ghcr.io/r-universe-org/base-image:${{ matrix.r }}
+      options: ${{ inputs.organization == 'bioconductor' && '--memory=12g --memory-swap=12g' || '' }}
       volumes:
         - /usr:/host/usr
     steps:
@@ -358,6 +359,7 @@ jobs:
     name: Bioconductor Checks
     container:
       image: ghcr.io/r-universe-org/base-image:release
+      options: --memory=12g --memory-swap=12g
     outputs:
       checkresults: ${{ steps.check.outputs.checkresults }}
     steps:
